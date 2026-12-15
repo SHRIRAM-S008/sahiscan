@@ -1,0 +1,4 @@
+tesseract.js 7.0.0 and tesseract.js-core: Apache-2.0, https://github.com/naptha/tesseract.js
+eng.traineddata (tessdata_best, integer): Apache-2.0, https://github.com/tesseract-ocr/tessdata_best
+Space Grotesk and Barlow Condensed: SIL Open Font License 1.1
+Food data: Indian Food Composition Tables 2017, ICMR-National Institute of Nutrition, via @ifct2017/compositions 2.0.9 (MIT, Subhajit Sahu)

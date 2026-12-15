@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SahiScan: check the bill, the produce and the value</title>
+<meta name="description" content="Scan a pack and a bill to catch charges above MRP. See which dal gives the most protein for ten rupees. Works with no signal.">
+<meta property="og:title" content="SahiScan">
+<meta property="og:description" content="Catch charges above MRP, and see which food gives the most protein for ₹10. Works with no signal.">
+<meta name="theme-color" content="#FFD119">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top wrap">
+  <p class="brand">SahiScan</p>
+  <p id="net" class="net" role="status"></p>
+  <label class="lang">Answers in
+    <select id="lang"><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select>
+  </label>
+</header>
+
+<main>
+<section class="hero wrap">
+  <h1>Check the shelf before you pay.</h1>
+  <p class="lede">Catch a bill that goes above MRP, look up loose produce, and find the food that gives you the most for ₹10. Everything is worked out on your phone.</p>
+</section>
+
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="What to check">
+    <button role="tab" id="t-value" aria-controls="p-value" aria-selected="true">Best value</button>
+    <button role="tab" id="t-price" aria-controls="p-price" aria-selected="false" tabindex="-1">Check a bill</button>
+    <button role="tab" id="t-food" aria-controls="p-food" aria-selected="false" tabindex="-1">Loose produce</button>
+  </div>
+</div>
+
+<section id="p-value" class="panel wrap" role="tabpanel" aria-labelledby="t-value">
+  <div class="inputs">
+    <h2>What does ₹10 buy?</h2>
+    <p>Change any price to match your shop. The ranking updates as you type.</p>
+    <fieldset class="seg"><legend>Rank by</legend>
+      <label><input type="radio" name="nutrient" value="protein" checked><span>Protein</span></label>
+      <label><input type="radio" name="nutrient" value="fibre"><span>Fibre</span></label>
+    </fieldset>
+    <ul id="prices" class="prices"></ul>
+    <div class="addrow">
+      <label for="addfood">Add a food</label>
+      <div><select id="addfood"></select><button id="add" class="btn">Add to list</button></div>
+    </div>
+  </div>
+  <div class="tag">
+    <p class="verdict" id="v-say" aria-live="polite"></p>
+    <button class="speak" data-for="v-say">Read aloud</button>
+    <ol id="rank" class="rank"></ol>
+    <p class="small" id="v-note"></p>
+  </div>
+</section>
+
+<section id="p-price" class="panel wrap" role="tabpanel" aria-labelledby="t-price" hidden>
+  <div class="inputs">
+    <h2>Scan the pack, then the bill</h2>
+    <p>Photos are read on this device and never uploaded. Check the numbers and fix any that were misread.</p>
+    <div class="scans">
+      <label class="btn file">Scan pack label<input type="file" accept="image/*" capture="environment" id="f-label"></label>
+      <label class="btn file">Scan bill<input type="file" accept="image/*" capture="environment" id="f-bill"></label>
+      <button class="btn plain" id="sample">Try the sample pack and bill</button>
+    </div>
+    <p id="ocr" class="status" role="status"></p>
+    <div id="thumbs" class="thumbs"></div>
+    <div class="fields">
+      <label class="full">Product<input id="name" autocomplete="off"></label>
+      <label>MRP on pack (₹)<input id="mrp" inputmode="decimal"></label>
+      <label>Shelf tag (₹)<input id="shelf" inputmode="decimal"></label>
+      <label>Billed (₹)<input id="billed" inputmode="decimal"></label>
+      <label>Pack size (g or ml)<input id="qty" inputmode="decimal"></label>
+      <label class="full" id="linewrap" hidden>Line on the bill<select id="line"></select></label>
+    </div>
+    <details id="prev"><summary>Compare with the last pack you bought</summary>
+      <div class="fields">
+        <label>Price then (₹)<input id="prevPrice" inputmode="decimal"></label>
+        <label>Pack size then (g or ml)<input id="prevQty" inputmode="decimal"></label>
+      </div>
+    </details>
+    <button class="btn" id="save">Save this pack for next time</button>
+    <p id="saved" class="status" role="status"></p>
+  </div>
+  <div class="tag" id="ptag">
+    <div class="bignum" id="big"></div>
+    <p class="verdict" id="p-say" aria-live="polite"></p>
+    <button class="speak" data-for="p-say">Read aloud</button>
+    <dl id="facts" class="facts"></dl>
+    <div id="next" hidden><h3>What to do</h3>
+      <p>Show the cashier the printed MRP and ask for a corrected bill. If they refuse, keep the bill and call the National Consumer Helpline on <a href="tel:1915">1915</a>.</p>
+      <p class="small">Rule 18(2), Legal Metrology (Packaged Commodities) Rules 2011: no retail dealer shall sell a packed commodity “at a price exceeding the retail sale price thereof”.</p>
+    </div>
+  </div>
+</section>
+
+<section id="p-food" class="panel wrap" role="tabpanel" aria-labelledby="t-food" hidden>
+  <div class="inputs">
+    <h2>Loose food has no label. Here is one.</h2>
+    <p>Pick the item and the weight on the scale. In the Android app the camera will name the item; this web version asks you to choose.</p>
+    <div class="fields">
+      <label class="full">Item<select id="food"></select></label>
+      <label class="full">Weight (g)<input id="grams" inputmode="decimal" value="250"></label>
+    </div>
+  </div>
+  <div class="tag">
+    <p class="verdict" id="f-say" aria-live="polite"></p>
+    <button class="speak" data-for="f-say">Read aloud</button>
+    <dl id="macros" class="facts"></dl>
+    <p class="small" id="f-src"></p>
+    <p class="small">Food facts only, not medical advice. If you manage diabetes, follow your doctor's plan.</p>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap two">
+    <div>
+      <h2>What works today</h2>
+      <ul>
+        <li>Reading pack labels and bills from a photo, in the browser</li>
+        <li>MRP, shelf tag and bill comparison, with a unit-price cross-check</li>
+        <li>Smaller-pack check against the last pack you saved</li>
+        <li>Nutrition for 37 everyday Indian foods, and the ₹10 ranking</li>
+        <li>No signal needed after the first visit and first scan</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What the iQOO 16 build adds</h2>
+      <ul>
+        <li>Live camera, with no photo step</li>
+        <li>Naming loose fruit, vegetables and dals by sight</li>
+        <li>Spoken questions in Tamil, Hindi and English</li>
+        <li>A vision model running on the phone's NPU</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap sources">
+    <p>Nutrition: Indian Food Composition Tables 2017, ICMR-National Institute of Nutrition, raw edible portion. Starting dal prices: all-India retail averages from consumer affairs ministry data, <a href="https://www.thehansindia.com/business/idli-dosa-batter-faces-a-pulse-problem-as-urad-has-no-substitute-1146985">reported 30 November 2026</a>. <a href="vendor/NOTICES.txt">Open-source credits</a>.</p>
+    <p>Built for the iQOO Builders Cup. <a href="https://github.com/SHRIRAM-S008/sahiscan">Read the idea and the deck on GitHub</a>.</p>
+  </div>
+</section>
+</main>
+<script src="data.js"></script><script src="logic.js"></script><script src="app.js"></script>
+</body>
+</html>
