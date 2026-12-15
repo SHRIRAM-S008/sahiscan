@@ -22,6 +22,8 @@ const tabs = [...document.querySelectorAll('[role=tab]')];
 function openTab(t, focus) {
   tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !on; });
   if (focus) t.focus();
+  // Start fetching the text reader early, unless the phone is saving data.
+  if (t.id === 't-price' && !navigator.connection?.saveData) getEngine().catch(() => {});
 }
 tabs.forEach((t, i) => {
   t.onclick = () => openTab(t);
@@ -101,11 +103,28 @@ $('save').onclick = () => {
 
 let engine;
 function loadScript(src) { return new Promise((ok, no) => { const s = el('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('load')); }; document.head.append(s); }); }
+const CACHE = 'sahiscan-v3';   // same name as in sw.js
+const PARTS = ['tesseract.min.js', 'worker.min.js', 'tesseract-core-simd-lstm.wasm.js', 'eng.traineddata.gz'].map(f => new URL('vendor/' + f, location.href).href);
+const TOTAL = 7026613;         // bytes of the four files, unpacked
+let fetched = 0, showProgress = false;
+const progress = () => { if (showProgress && fetched < TOTAL) $('ocr').textContent = `Getting the text reader, one time only: ${Math.min(99, Math.floor(fetched / TOTAL * 100))}%. You can type the numbers below meanwhile.`; };
+// Download with progress and keep a copy, so scanning works with no signal next time.
+async function getPart(url) {
+  const cache = 'caches' in window ? await caches.open(CACHE) : null;
+  if (cache && await cache.match(url)) return;
+  const r = await fetch(url); if (!r.ok) throw new Error(url);
+  const type = r.headers.get('content-type') || '', chunks = [], rd = r.body.getReader();
+  let mine = 0;
+  try {
+    for (let x; !(x = await rd.read()).done;) { chunks.push(x.value); mine += x.value.length; fetched += x.value.length; progress(); }
+  } catch (e) { fetched -= mine; throw e; }
+  if (cache) await cache.put(url, new Response(new Blob(chunks), { headers: { 'content-type': type } }));
+}
 function getEngine() {
   return engine ??= (async () => {
-    if (!window.Tesseract) await loadScript('vendor/tesseract.min.js');
-    const at = p => new URL(p, location.href).href;
-    const w = await Tesseract.createWorker('eng', 1, { workerPath: at('vendor/worker.min.js'), corePath: at('vendor'), langPath: at('vendor'), workerBlobURL: false });
+    await Promise.all(PARTS.map(getPart));
+    if (!window.Tesseract) await loadScript(PARTS[0]);
+    const w = await Tesseract.createWorker('eng', 1, { workerPath: PARTS[1], corePath: PARTS[2], langPath: new URL('vendor', location.href).href, workerBlobURL: false });
     await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
     return w;
   })().catch(e => { engine = null; throw e; });
@@ -133,10 +152,10 @@ async function scan(file, kind) {
   if (!file) return;
   thumb(file, kind);
   const what = kind === 'label' ? 'pack label' : 'bill';
-  $('ocr').textContent = `Reading the ${what}. The first scan also fetches the text reader (about 7 MB).`;
+  $('ocr').textContent = `Reading the ${what}.`;
   let text;
-  try { const w = await getEngine(); text = (await w.recognize(await prep(file))).data.text; }
-  catch { $('ocr').textContent = navigator.onLine ? `Could not read that photo. Try again, or type the numbers below.` : 'The text reader is not saved on this phone yet. Connect once and scan, or type the numbers below.'; return; }
+  try { showProgress = true; progress(); const w = await getEngine(); showProgress = false; $('ocr').textContent = `Reading the ${what}.`; text = (await w.recognize(await prep(file))).data.text; }
+  catch { showProgress = false; $('ocr').textContent = navigator.onLine ? `Could not read that photo. Try again, or type the numbers below.` : 'The text reader is not saved on this phone yet. Connect once and scan, or type the numbers below.'; return; }
   if (kind === 'label') {
     const r = parseLabel(text); usp = r.usp;
     if (r.name) $('name').value = r.name;

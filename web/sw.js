@@ -1,5 +1,5 @@
 // The page works with no signal after the first visit. Text reading is saved on first use.
-const V = 'sahiscan-v2';
+const V = 'sahiscan-v3';
 const SHELL = ['./', 'data.js', 'logic.js', 'app.js', 'style.css', 'samples/label.png', 'samples/bill.png', 'icon.svg', 'manifest.webmanifest',
   'fonts/space-grotesk-latin-wght-normal.woff2', 'fonts/space-grotesk-latin-ext-wght-normal.woff2',
   'fonts/barlow-condensed-latin-600-normal.woff2',
