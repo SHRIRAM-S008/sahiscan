@@ -41,3 +41,5 @@ Every component exists today: ML Kit OCR/barcode, open small VLMs (llama.cpp / M
 ---
 
 📄 **Deck**: [SahiScan-Deck.pdf](./SahiScan-Deck.pdf) (6 slides: problem · product · iQOO angle · feasibility · impact)
+
+🌐 **Live mock**: https://sahiscan.vercel.app (animated preview of the three scan modes)
